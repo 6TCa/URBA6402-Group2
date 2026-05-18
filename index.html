@@ -1,0 +1,558 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Global International Living Index · Final</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root{
+      --bg:#f5f7fb; --card:#fff; --text:#142033; --muted:#64748b; --line:#e2e8f0;
+      --blue:#2563eb; --blue2:#dbeafe; --green:#0f766e; --green2:#d1fae5;
+      --amber:#d97706; --amber2:#fef3c7; --rose:#be185d; --rose2:#fce7f3;
+      --shadow:0 8px 26px rgba(15,23,42,.06); --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;line-height:1.5}
+    .navbar{
+      position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);
+      border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:18px;
+      padding:14px 24px;flex-wrap:wrap
+    }
+    .logo{font-weight:800;font-size:1.2rem}
+    .nav-links{display:flex;gap:16px;flex-wrap:wrap}
+    .nav-link{cursor:pointer;font-weight:700;color:var(--muted);padding:8px 0;border-bottom:2px solid transparent;font-size:.92rem}
+    .nav-link.active{color:var(--text);border-bottom-color:var(--blue)}
+    .wrap{max-width:1320px;margin:0 auto;padding:26px}
+    .section{display:none}.section.active{display:block}
+    h1,h2,h3,h4,p{margin:0} h1{font-size:2.35rem;line-height:1.15;margin:10px 0} h2{font-size:1.45rem;margin-bottom:8px} h3{font-size:1.05rem;margin-bottom:8px}
+    .sub{color:var(--muted)} .small{font-size:.86rem}.tiny{font-size:.78rem}
+    .hero{background:linear-gradient(135deg,#fff,#eef4ff 52%,#fff);border:1px solid var(--line);border-radius:26px;padding:30px;box-shadow:var(--shadow);margin-bottom:20px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+    .grid-2,.grid-3,.grid-4,.hero-grid{display:grid;gap:18px}
+    .hero-grid{grid-template-columns:1.5fr .9fr}.grid-2{grid-template-columns:repeat(2,1fr)}.grid-3{grid-template-columns:repeat(3,1fr)}.grid-4{grid-template-columns:repeat(4,1fr)}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:12px}.stack{display:flex;flex-direction:column;gap:12px}.btns{display:flex;gap:10px;flex-wrap:wrap}
+    .badge,.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;font-weight:800;font-size:.78rem;padding:6px 12px}
+    .badge{background:#eef2ff;color:#3730a3}.pill{background:#eff6ff;color:#1d4ed8}
+    button,select,input,textarea{font:inherit}button{border:none;border-radius:999px;padding:10px 15px;cursor:pointer;font-weight:800;background:#12213a;color:white;transition:.16s}
+    button:hover{transform:translateY(-1px)}.btn-blue{background:var(--blue)}.btn-green{background:var(--green)}.btn-secondary{background:#eef2ff;color:#1f2937}.btn-outline{background:#fff;color:var(--text);border:1px solid var(--line)}
+    select,input[type="text"],textarea{width:100%;padding:10px 14px;border:1px solid #cbd5e1;border-radius:14px;background:#fff}
+    input[type="range"]{width:100%}
+    .metric{font-size:2.45rem;font-weight:900;letter-spacing:-1px}.big{font-size:1.8rem;font-weight:900}
+    .kpi{border:1px solid var(--line);border-radius:16px;padding:15px;background:#fcfdff}
+    .info{padding:12px 14px;border-radius:14px;background:#f8fbff;border-left:4px solid var(--blue);font-size:.9rem;color:#26344f}
+    .warning{border-left-color:var(--amber);background:#fffaf0}
+    .city-tabs,.profile-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.chip{padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;font-weight:800;font-size:.85rem}.chip.active{background:var(--blue2);border-color:#93c5fd}
+    .neighbour-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}.tile{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fbfdff;cursor:pointer;transition:.16s}.tile:hover{transform:translateY(-1px)}.tile.active{background:var(--blue2);border-color:#93c5fd}.tile-title{font-weight:900}.tile-mini{font-size:.82rem;color:var(--muted)}
+    .score-bar{height:10px;background:#edf2f7;border-radius:999px;overflow:hidden;margin-top:8px}.score-fill{height:100%;background:linear-gradient(90deg,#60a5fa,#2563eb)}
+    .slider-block{padding:12px 0;border-bottom:1px dashed var(--line)}.slider-block:last-child{border-bottom:none}.slider-head{display:flex;justify-content:space-between;gap:12px;font-weight:700;font-size:.9rem}
+    .table-like{display:grid;gap:10px}.table-row{display:grid;grid-template-columns:1.2fr .65fr .65fr 1fr;gap:10px;border:1px solid var(--line);border-radius:14px;padding:12px;background:white;align-items:center}
+    .comment{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fcfdff}.comment strong{display:block;margin-bottom:4px}
+    .legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.legend span{font-size:.78rem;padding:4px 10px;border-radius:999px}.legend .d{background:var(--amber2);color:#92400e}.legend .s{background:var(--green2);color:#065f46}.legend .m{background:var(--rose2);color:#9d174d}
+    .footer{text-align:center;color:var(--muted);font-size:.85rem;margin:28px 0 8px}
+    canvas{max-width:100%}
+    @media(max-width:980px){.hero-grid,.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}.neighbour-grid{grid-template-columns:1fr}.table-row{grid-template-columns:1fr}h1{font-size:1.85rem}}
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="logo">🌏 Global International Living Index</div>
+  <div class="nav-links">
+    <div class="nav-link active" data-target="home">Explorer</div>
+    <div class="nav-link" data-target="calculator">Calculator</div>
+    <div class="nav-link" data-target="gap">Demand–Supply</div>
+    <div class="nav-link" data-target="lab">Indicator Lab</div>
+    <div class="nav-link" data-target="community">Community</div>
+    <div class="nav-link" data-target="about">Logic</div>
+  </div>
+</nav>
+
+<div class="wrap">
+  <section id="home" class="section active">
+    <div class="hero">
+      <div class="hero-grid">
+        <div class="stack">
+          <span class="badge">Final prototype · city-level recommendation for international newcomers</span>
+          <h1>Choose a city, adjust your needs, and find the neighbourhood that best fits you.</h1>
+          <p class="sub">
+            This product is no longer limited to Hong Kong. It provides both an objective international-friendliness benchmark and a personalised living recommendation within the selected city.
+          </p>
+          <div class="btns">
+            <button class="btn-blue" id="jumpToCalc">Start recommendation</button>
+            <button class="btn-outline" id="jumpToLogic">View product logic</button>
+          </div>
+          <div class="info">
+            <strong>Corrected core flow:</strong> Select target city → choose profile or adjust weights → weights are automatically normalised to 100% → recommend the best-fit neighbourhood inside that city.
+          </div>
+        </div>
+        <div class="card" style="box-shadow:none">
+          <h3>What this final version includes</h3>
+          <div class="stack small">
+            <div>✅ Cross-city framework: Hong Kong, Singapore, London demo dataset</div>
+            <div>✅ City-internal neighbourhood recommendation</div>
+            <div>✅ Auto-normalised weights adding to 100%</div>
+            <div>✅ 9 indicators + 3 dimensions retained</div>
+            <div>✅ Objective Score + Personalised Match Score</div>
+            <div>✅ Demand–Supply explanation, Indicator Lab, Community notes</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <div class="kpi"><div class="small sub">Cities</div><div class="big" id="cityCount">--</div></div>
+      <div class="kpi"><div class="small sub">Neighbourhoods</div><div class="big" id="areaCount">--</div></div>
+      <div class="kpi"><div class="small sub">Sub-indicators</div><div class="big">9</div></div>
+      <div class="kpi"><div class="small sub">Weight total</div><div class="big">100%</div></div>
+    </div>
+
+    <div class="grid-2" style="margin-top:18px">
+      <div class="card">
+        <h2>1. Select city</h2>
+        <p class="sub">The system only recommends neighbourhoods within the selected target city.</p>
+        <div class="city-tabs" id="cityTabs"></div>
+      </div>
+      <div class="card">
+        <h2>2. City overview</h2>
+        <div id="citySummary" class="table-like"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <div class="row">
+        <div>
+          <h2>3. Explore neighbourhoods</h2>
+          <p class="sub">Click a neighbourhood to inspect its data. The recommendation module will still compare all neighbourhoods within the same city.</p>
+        </div>
+        <span class="pill" id="currentCityLabel">Current city</span>
+      </div>
+      <div class="neighbour-grid" id="neighbourGrid"></div>
+    </div>
+
+    <div class="grid-3" style="margin-top:18px">
+      <div class="card"><h3>Selected neighbourhood</h3><div class="metric" id="selectedNeighbourName">--</div><p class="sub" id="selectedNeighbourStory">--</p></div>
+      <div class="card"><h3>Objective score</h3><div class="metric" id="selectedObjectiveScore">--</div><p class="sub">Platform default benchmark score.</p></div>
+      <div class="card"><h3>Suitable for</h3><div id="recommendedFor" class="stack small"></div></div>
+    </div>
+  </section>
+
+  <section id="calculator" class="section">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Calculator · city-level recommendation engine</h2>
+        <p class="sub">Choose a profile or manually adjust importance. The system will automatically convert your settings into percentages summing to 100%.</p>
+
+        <div class="slider-block">
+          <div class="slider-head"><span>Output mode</span><span id="modeLabel">Personal recommendation</span></div>
+          <div class="btns" style="margin-top:10px">
+            <button class="btn-secondary" id="objectiveModeBtn">Objective benchmark</button>
+            <button class="btn-blue" id="personalModeBtn">Personal recommendation</button>
+          </div>
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head"><span>User profile / suggested weights</span><span id="profileUsageText">Global Balanced · 34%</span></div>
+          <div class="profile-tabs" id="profileTabs"></div>
+          <div class="info" style="margin-top:10px">
+            Usage percentage shows how many users selected a similar weight scheme in this prototype scenario. Users can still customise their own preference.
+          </div>
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head"><span>Preference weights</span><span id="weightTotalText">Total: 100%</span></div>
+          <div style="margin-top:8px">
+            <div class="slider-head"><span>Linguistic Accessibility raw importance</span><span id="laRawVal">35</span></div>
+            <input type="range" min="0" max="100" step="1" id="weightLA" value="35">
+            <div class="tiny sub">Normalised percentage: <strong id="laPct">35.0%</strong></div>
+          </div>
+          <div style="margin-top:8px">
+            <div class="slider-head"><span>Daily Life Support raw importance</span><span id="dlsRawVal">40</span></div>
+            <input type="range" min="0" max="100" step="1" id="weightDLS" value="40">
+            <div class="tiny sub">Normalised percentage: <strong id="dlsPct">40.0%</strong></div>
+          </div>
+          <div style="margin-top:8px">
+            <div class="slider-head"><span>Intercultural Exposure raw importance</span><span id="ieRawVal">25</span></div>
+            <input type="range" min="0" max="100" step="1" id="weightIE" value="25">
+            <div class="tiny sub">Normalised percentage: <strong id="iePct">25.0%</strong></div>
+          </div>
+          <div class="btns" style="margin-top:10px">
+            <button class="btn-outline" id="applyProfileBtn">Apply selected profile</button>
+            <button class="btn-outline" id="resetEqualBtn">Reset equal</button>
+          </div>
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head"><span>Selected neighbourhood sub-indicators</span><span class="small sub">Editable for simulation</span></div>
+          <div id="subIndicatorSliders"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <div><h2>Results</h2><p class="sub">Recommendation is calculated only among neighbourhoods inside the selected city.</p></div>
+          <span class="pill" id="calcCurrentCityPill">--</span>
+        </div>
+
+        <div class="grid-3" style="margin-top:14px">
+          <div class="kpi"><div class="small sub">Selected area objective</div><div class="big" id="objectiveScoreBox">--</div></div>
+          <div class="kpi"><div class="small sub">Selected area match</div><div class="big" id="personalScoreBox">--</div></div>
+          <div class="kpi"><div class="small sub">Best-fit area</div><div class="big" id="bestAreaBox" style="font-size:1.3rem">--</div></div>
+        </div>
+
+        <div class="card" style="margin-top:16px;box-shadow:none">
+          <h3>Recommendation explanation</h3>
+          <div id="resultNarrative" class="info"></div>
+        </div>
+
+        <div class="card" style="margin-top:16px;box-shadow:none">
+          <h3>Current selected area radar</h3>
+          <canvas id="radarChart" height="220"></canvas>
+        </div>
+
+        <div class="card" style="margin-top:16px;box-shadow:none">
+          <h3>Top neighbourhoods in selected city</h3>
+          <div id="rankingList" class="table-like"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gap" class="section">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Demand side</h2>
+        <p class="sub">Represents how much international-friendly support may be needed in each neighbourhood.</p>
+        <canvas id="demandChart" height="240"></canvas>
+        <div class="legend"><span class="d">Demand = foreign residents + tourist density + latent newcomer needs</span></div>
+      </div>
+      <div class="card">
+        <h2>Supply side</h2>
+        <p class="sub">Represents whether the neighbourhood actually provides international-friendly services.</p>
+        <canvas id="supplyChart" height="240"></canvas>
+        <div class="legend"><span class="s">Supply = multilingual menu + school access + multilingual footprint</span></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h2>Mismatch interpretation</h2>
+      <div class="grid-3" style="margin-top:10px">
+        <div class="kpi"><div class="small sub">Selected area</div><div class="big" id="gapAreaName" style="font-size:1.35rem">--</div></div>
+        <div class="kpi"><div class="small sub">Demand score</div><div class="big" id="gapDemandScore">--</div></div>
+        <div class="kpi"><div class="small sub">Mismatch level</div><div class="big" id="gapMismatchLabel" style="font-size:1.25rem">--</div></div>
+      </div>
+      <div id="gapInterpretation" class="info warning" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+  <section id="lab" class="section">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Indicator Lab</h2>
+        <p class="sub">Turn indicators on/off to test robustness and explain methodology choices.</p>
+        <div id="checklistBox" class="stack" style="margin-top:14px"></div>
+        <div class="btns" style="margin-top:12px">
+          <button class="btn-outline" id="selectAllIndicators">Select all</button>
+          <button class="btn-outline" id="clearAllIndicators">Clear all</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Lab result for selected neighbourhood</h2>
+        <div class="grid-3">
+          <div class="kpi"><div class="small sub">LA</div><div class="big" id="labLA">--</div></div>
+          <div class="kpi"><div class="small sub">DLS</div><div class="big" id="labDLS">--</div></div>
+          <div class="kpi"><div class="small sub">IE</div><div class="big" id="labIE">--</div></div>
+        </div>
+        <div class="card" style="margin-top:16px;box-shadow:none">
+          <h3>Lab score</h3>
+          <div class="metric" id="labTotalScore">--</div>
+          <p class="sub">Equal weighting is applied among active dimensions in lab mode.</p>
+          <canvas id="labRadar" height="220" style="margin-top:10px"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="community" class="section">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Community lived experience</h2>
+        <p class="sub">This module complements quantitative scores with real user perception.</p>
+        <div id="commentsList" class="stack" style="margin-top:14px"></div>
+      </div>
+      <div class="card">
+        <h2>Add a note</h2>
+        <input type="text" id="commentName" placeholder="Your name (optional)" />
+        <textarea id="commentText" rows="4" placeholder="Example: The area is convenient, but bus stop information is not friendly to newcomers."></textarea>
+        <div class="btns" style="margin-top:10px"><button class="btn-blue" id="submitComment">Add comment</button></div>
+        <div class="info" style="margin-top:14px">Comments are stored locally in your browser for this prototype.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="section">
+    <div class="card">
+      <h2>Final product logic</h2>
+      <div class="stack">
+        <div class="info"><strong>1. City-first logic:</strong> Users first select a target city. The system then recommends the best neighbourhood only within that city, which matches real relocation decisions.</div>
+        <div class="info"><strong>2. Dual scoring:</strong> Objective Score provides a platform benchmark; Personalised Match Score reflects the user’s own needs.</div>
+        <div class="info"><strong>3. Auto-normalised weights:</strong> Users adjust raw importance values, and the system automatically converts them into percentages adding to 100%.</div>
+        <div class="info"><strong>4. Explanation layer:</strong> Demand–Supply explains whether a low score reflects low demand or insufficient service provision.</div>
+        <div class="info"><strong>5. Methodology layer:</strong> Indicator Lab helps test whether results depend too heavily on particular indicators.</div>
+        <div class="info"><strong>6. Lived-experience layer:</strong> Community notes capture details that hard data cannot fully represent.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer">Global International Living Index · Final integrated prototype</div>
+</div>
+
+<script>
+const indicatorNames = [
+  "Menu language", "Transport language", "Public signage",
+  "Intl. school access", "Foreign resident proportion", "Religious facility density",
+  "Multilingual footprint", "Intl. event frequency", "Tourist density"
+];
+const dimensionMap = {LA:[0,1,2], DLS:[3,4,5], IE:[6,7,8]};
+
+const profilePresets = {
+  "Global Balanced": {raw:[35,40,25], usage:34, desc:"General newcomer default."},
+  "Expat Family": {raw:[28,52,20], usage:26, desc:"Prioritises schools and daily life support."},
+  "Young Professional": {raw:[45,30,25], usage:22, desc:"Prioritises language access and urban legibility."},
+  "Short-term Arrival": {raw:[46,20,34], usage:18, desc:"Prioritises first-arrival clarity and cultural exposure."}
+};
+
+const dataset = {
+  "Hong Kong": {
+    summary:"High-density, highly connected city with strong variation between global cores and local residential districts.",
+    neighbourhoods:{
+      "Central":{scores:[58.4,70.2,41.4,40.9,28.3,16.3,75.7,72.4,52.5], story:"A globally connected business core with strong language access and event visibility.", recommendFor:["young professionals","first-arrival users","international business workers"]},
+      "Tsim Sha Tsui":{scores:[61.3,71.4,64.6,79.2,85.2,39.3,62.8,33.8,22.8], story:"A balanced international district with diverse amenities, school access, and multilingual exposure.", recommendFor:["expat families","general newcomers","students"]},
+      "Fanling":{scores:[41.8,47.0,47.8,41.4,30.3,5.3,39.6,0.0,0.1], story:"A more local residential area with visible service gaps relative to international needs.", recommendFor:["budget-sensitive households","long-term settlers"]},
+      "Discovery Bay":{scores:[68.2,72.5,59.4,85.2,78.3,22.1,70.1,12.5,25.6], story:"Highly expat-oriented and comfortable for families, though less event-rich than urban cores.", recommendFor:["expat families","newcomers with children","community-oriented residents"]}
+    }
+  },
+  "Singapore": {
+    summary:"A highly legible and globally oriented city, though neighbourhoods differ in school access and daily social texture.",
+    neighbourhoods:{
+      "Orchard":{scores:[73,78,69,58,52,26,78,64,70], story:"Strong multilingual visibility, premium services, and a polished newcomer-friendly environment.", recommendFor:["young professionals","short-term arrivals","high-mobility newcomers"]},
+      "Holland Village":{scores:[69,71,61,72,61,29,70,45,36], story:"Comfortable, liveable, and social, with good support for international families and longer stays.", recommendFor:["expat families","mid-term residents","community-seeking newcomers"]},
+      "Woodlands":{scores:[49,60,55,43,31,15,46,16,18], story:"More affordable and functional, but less internationally layered than core districts.", recommendFor:["budget-conscious residents","commuters","practical settlers"]},
+      "Bugis":{scores:[66,74,68,55,44,23,72,58,63], story:"A dynamic mixed-use district with high movement, visibility, and arrival friendliness.", recommendFor:["students","short-term arrivals","young professionals"]}
+    }
+  },
+  "London": {
+    summary:"A global metropolis where some neighbourhoods provide excellent international access, while others remain uneven in daily support.",
+    neighbourhoods:{
+      "Kensington":{scores:[71,68,66,82,74,35,67,42,31], story:"Family-friendly and institution-rich, with strong school access and stable international support.", recommendFor:["expat families","education-focused households","long-term movers"]},
+      "Canary Wharf":{scores:[64,76,62,47,49,18,74,61,56], story:"A highly legible and efficient business district with strong professional appeal.", recommendFor:["young professionals","global workers","first-arrival residents"]},
+      "Wembley":{scores:[53,57,50,45,38,21,54,24,19], story:"Mixed and accessible, but less consistently equipped with high-end international support.", recommendFor:["budget-conscious movers","settlers","mixed households"]},
+      "Stratford":{scores:[58,69,57,50,42,17,62,48,44], story:"Fast-changing and increasingly international, with strong transport but uneven lived support.", recommendFor:["students","young professionals","transit-oriented residents"]}
+    }
+  }
+};
+
+let currentCity="Hong Kong", currentArea="Central", currentMode="personal", currentProfile="Global Balanced";
+let currentScores=[...dataset[currentCity].neighbourhoods[currentArea].scores];
+let activeMask=new Array(9).fill(true);
+let radarChart,demandChart,supplyChart,labRadarChart;
+
+function avg(arr){return arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:0}
+function clamp(v){return Math.max(0,Math.min(100,v))}
+function computeDimensions(scores,mask=null){
+  const m=mask||new Array(scores.length).fill(true);
+  const LA=avg(dimensionMap.LA.filter(i=>m[i]).map(i=>scores[i]));
+  const DLS=avg(dimensionMap.DLS.filter(i=>m[i]).map(i=>scores[i]));
+  const IE=avg(dimensionMap.IE.filter(i=>m[i]).map(i=>scores[i]));
+  return {LA:LA||0,DLS:DLS||0,IE:IE||0};
+}
+function normaliseRaw(raw){
+  let sum=raw.reduce((a,b)=>a+b,0);
+  if(sum<=0) return [1/3,1/3,1/3];
+  return raw.map(v=>v/sum);
+}
+function getRawWeights(){return [+weightLA.value,+weightDLS.value,+weightIE.value]}
+function getNormWeights(){return normaliseRaw(getRawWeights())}
+function defaultObjectiveWeights(){return normaliseRaw(profilePresets["Global Balanced"].raw)}
+function totalScore(dim,w){
+  const sum=w.reduce((a,b)=>a+b,0);
+  if(sum<=0)return 0;
+  return clamp(dim.LA*w[0]+dim.DLS*w[1]+dim.IE*w[2]);
+}
+function saveCurrentScoresBack(){dataset[currentCity].neighbourhoods[currentArea].scores=[...currentScores]}
+
+function updateWeightDisplay(){
+  const raw=getRawWeights(); const pct=getNormWeights().map(v=>v*100);
+  laRawVal.textContent=raw[0]; dlsRawVal.textContent=raw[1]; ieRawVal.textContent=raw[2];
+  laPct.textContent=pct[0].toFixed(1)+"%"; dlsPct.textContent=pct[1].toFixed(1)+"%"; iePct.textContent=pct[2].toFixed(1)+"%";
+  weightTotalText.textContent="Total: 100%";
+}
+
+function computeAreaResult(areaName,weights){
+  const scores=dataset[currentCity].neighbourhoods[areaName].scores;
+  const dims=computeDimensions(scores);
+  return {dims, objective:totalScore(dims,defaultObjectiveWeights()), personal:totalScore(dims,weights)};
+}
+function rankAreas(weights){
+  return Object.keys(dataset[currentCity].neighbourhoods).map(name=>({name,...computeAreaResult(name,weights)}))
+    .sort((a,b)=>currentMode==="objective"?b.objective-a.objective:b.personal-a.personal);
+}
+
+function initCounts(){
+  cityCount.textContent=Object.keys(dataset).length;
+  areaCount.textContent=Object.values(dataset).reduce((s,c)=>s+Object.keys(c.neighbourhoods).length,0);
+}
+function buildCityTabs(){
+  cityTabs.innerHTML="";
+  Object.keys(dataset).forEach(city=>{
+    const el=document.createElement("div"); el.className="chip"+(city===currentCity?" active":""); el.textContent=city;
+    el.onclick=()=>{currentCity=city;currentArea=Object.keys(dataset[city].neighbourhoods)[0];currentScores=[...dataset[currentCity].neighbourhoods[currentArea].scores];buildCityTabs();renderCitySummary();buildNeighbourGrid();buildSubIndicatorSliders();refreshAll();}
+    cityTabs.appendChild(el);
+  });
+}
+function renderCitySummary(){
+  currentCityLabel.textContent="Current city: "+currentCity;
+  const nbs=Object.keys(dataset[currentCity].neighbourhoods);
+  const top=nbs.map(n=>({n,score:computeAreaResult(n,defaultObjectiveWeights()).objective})).sort((a,b)=>b.score-a.score)[0];
+  citySummary.innerHTML=`
+    <div class="comment"><strong>${currentCity}</strong><div class="small">${dataset[currentCity].summary}</div></div>
+    <div class="comment"><strong>Benchmark top area</strong><div class="small">${top.n} · ${top.score.toFixed(1)}</div></div>
+    <div class="comment"><strong>Neighbourhoods included</strong><div class="small">${nbs.join(", ")}</div></div>`;
+}
+function buildNeighbourGrid(){
+  neighbourGrid.innerHTML="";
+  Object.keys(dataset[currentCity].neighbourhoods).forEach(name=>{
+    const item=dataset[currentCity].neighbourhoods[name];
+    const score=computeAreaResult(name,defaultObjectiveWeights()).objective;
+    const tile=document.createElement("div"); tile.className="tile"+(name===currentArea?" active":"");
+    tile.innerHTML=`<div class="tile-title">${name}</div><div class="tile-mini">${item.story}</div><div class="score-bar"><div class="score-fill" style="width:${score}%"></div></div><div class="tile-mini" style="margin-top:6px">Objective score · ${score.toFixed(1)}</div>`;
+    tile.onclick=()=>{currentArea=name;currentScores=[...dataset[currentCity].neighbourhoods[currentArea].scores];buildNeighbourGrid();buildSubIndicatorSliders();refreshAll();}
+    neighbourGrid.appendChild(tile);
+  });
+  selectedNeighbourName.textContent=currentArea;
+  selectedNeighbourStory.textContent=dataset[currentCity].neighbourhoods[currentArea].story;
+  recommendedFor.innerHTML=dataset[currentCity].neighbourhoods[currentArea].recommendFor.map(x=>`<div>• ${x}</div>`).join("");
+}
+function buildProfileTabs(){
+  profileTabs.innerHTML="";
+  Object.keys(profilePresets).forEach(name=>{
+    const p=profilePresets[name];
+    const el=document.createElement("div"); el.className="chip"+(name===currentProfile?" active":""); el.textContent=`${name} · ${p.usage}%`;
+    el.title=p.desc;
+    el.onclick=()=>{currentProfile=name;buildProfileTabs();profileUsageText.textContent=`${name} · ${p.usage}% users`;}
+    profileTabs.appendChild(el);
+  });
+}
+function applyProfile(name){
+  const r=profilePresets[name].raw;
+  weightLA.value=r[0]; weightDLS.value=r[1]; weightIE.value=r[2];
+  updateWeightDisplay(); refreshAll();
+}
+function buildSubIndicatorSliders(){
+  subIndicatorSliders.innerHTML="";
+  indicatorNames.forEach((name,i)=>{
+    const block=document.createElement("div"); block.className="slider-block";
+    block.innerHTML=`<div class="slider-head"><span>${name}</span><span id="subVal_${i}">${currentScores[i].toFixed(1)}</span></div><input type="range" min="0" max="100" step="0.1" value="${currentScores[i]}" id="sub_${i}">`;
+    subIndicatorSliders.appendChild(block);
+    block.querySelector("input").oninput=e=>{currentScores[i]=+e.target.value;document.getElementById(`subVal_${i}`).textContent=currentScores[i].toFixed(1);saveCurrentScoresBack();refreshCalc();refreshGap();refreshLab();buildNeighbourGrid();}
+  });
+}
+function refreshCalc(){
+  updateWeightDisplay();
+  const weights=getNormWeights(); const dims=computeDimensions(currentScores);
+  const objective=totalScore(dims,defaultObjectiveWeights()); const personal=totalScore(dims,weights);
+  selectedObjectiveScore.textContent=objective.toFixed(1); objectiveScoreBox.textContent=objective.toFixed(1); personalScoreBox.textContent=personal.toFixed(1);
+  calcCurrentCityPill.textContent=`${currentCity} · selected: ${currentArea}`;
+  const ranking=rankAreas(weights); bestAreaBox.textContent=ranking[0].name;
+  const chosen=currentMode==="objective"?objective:personal;
+  resultNarrative.innerHTML=`<strong>${ranking[0].name}</strong> is the current best-fit neighbourhood in <strong>${currentCity}</strong> under the selected mode. The selected neighbourhood <strong>${currentArea}</strong> scores <strong>${chosen.toFixed(1)}</strong>. Weights used in personalised mode are automatically normalised to <strong>100%</strong>: LA ${laPct.textContent}, DLS ${dlsPct.textContent}, IE ${iePct.textContent}.`;
+  renderRanking(ranking); updateRadar(dims);
+  modeLabel.textContent=currentMode==="objective"?"Objective benchmark":"Personal recommendation";
+}
+function renderRanking(ranking){
+  rankingList.innerHTML="";
+  ranking.slice(0,4).forEach((item,idx)=>{
+    const score=currentMode==="objective"?item.objective:item.personal;
+    const row=document.createElement("div"); row.className="table-row";
+    row.innerHTML=`<div><strong>#${idx+1} ${item.name}</strong><div class="small sub">${dataset[currentCity].neighbourhoods[item.name].story}</div></div><div><span class="tiny sub">Objective</span><div><strong>${item.objective.toFixed(1)}</strong></div></div><div><span class="tiny sub">Personal</span><div><strong>${item.personal.toFixed(1)}</strong></div></div><div><span class="tiny sub">Best for</span><div class="small">${dataset[currentCity].neighbourhoods[item.name].recommendFor[0]}</div></div>`;
+    rankingList.appendChild(row);
+  });
+}
+function updateRadar(dims){
+  const ctx=radarChartEl().getContext("2d"); if(radarChart)radarChart.destroy();
+  radarChart=new Chart(ctx,{type:"radar",data:{labels:["Linguistic Accessibility","Daily Life Support","Intercultural Exposure"],datasets:[{label:"Selected neighbourhood",data:[dims.LA,dims.DLS,dims.IE],backgroundColor:"rgba(37,99,235,.15)",borderColor:"#2563eb",pointBackgroundColor:"#2563eb"}]},options:{responsive:true,scales:{r:{beginAtZero:true,max:100}}}});
+}
+function radarChartEl(){return document.getElementById("radarChart")}
+
+function refreshGap(){
+  const names=Object.keys(dataset[currentCity].neighbourhoods);
+  const demands=[], supplies=[];
+  names.forEach(n=>{
+    const s=dataset[currentCity].neighbourhoods[n].scores;
+    demands.push(avg([s[4],s[8],s[3]*.4]));
+    supplies.push(avg([s[0],s[3],s[6]]));
+  });
+  if(demandChart)demandChart.destroy(); if(supplyChart)supplyChart.destroy();
+  demandChart=new Chart(demandChartEl().getContext("2d"),{type:"bar",data:{labels:names,datasets:[{label:"Demand",data:demands}]},options:{responsive:true}});
+  supplyChart=new Chart(supplyChartEl().getContext("2d"),{type:"bar",data:{labels:names,datasets:[{label:"Supply",data:supplies}]},options:{responsive:true}});
+  const s=currentScores; const demand=avg([s[4],s[8],s[3]*.4]); const supply=avg([s[0],s[3],s[6]]); const mismatch=demand-supply;
+  let label="Balanced"; if(mismatch>12)label="High mismatch"; else if(mismatch>4)label="Moderate mismatch"; else if(mismatch<-6)label="Oversupplied / visitor-oriented";
+  gapAreaName.textContent=currentArea; gapDemandScore.textContent=demand.toFixed(1); gapMismatchLabel.textContent=label;
+  gapInterpretation.innerHTML=`<strong>Interpretation:</strong> In <strong>${currentArea}</strong>, estimated demand is <strong>${demand.toFixed(1)}</strong> and estimated supply is <strong>${supply.toFixed(1)}</strong>. ${mismatch>0?"This suggests international-friendly services may not fully meet local demand.":"This suggests service supply is relatively sufficient compared with demand."} This module explains results rather than replacing the core score.`;
+}
+function demandChartEl(){return document.getElementById("demandChart")} function supplyChartEl(){return document.getElementById("supplyChart")}
+
+function buildChecklist(){
+  checklistBox.innerHTML="";
+  indicatorNames.forEach((name,i)=>{
+    const row=document.createElement("label"); row.className="comment";
+    row.innerHTML=`<input type="checkbox" ${activeMask[i]?"checked":""} data-i="${i}" style="margin-right:8px"> ${name}`;
+    checklistBox.appendChild(row);
+  });
+  checklistBox.querySelectorAll("input").forEach(cb=>cb.onchange=e=>{activeMask[+e.target.dataset.i]=e.target.checked;refreshLab();});
+}
+function refreshLab(){
+  const dims=computeDimensions(currentScores,activeMask); const total=avg([dims.LA,dims.DLS,dims.IE]);
+  labLA.textContent=dims.LA.toFixed(1); labDLS.textContent=dims.DLS.toFixed(1); labIE.textContent=dims.IE.toFixed(1); labTotalScore.textContent=total.toFixed(1);
+  const ctx=document.getElementById("labRadar").getContext("2d"); if(labRadarChart)labRadarChart.destroy();
+  labRadarChart=new Chart(ctx,{type:"radar",data:{labels:["LA","DLS","IE"],datasets:[{label:"Lab mode",data:[dims.LA,dims.DLS,dims.IE],backgroundColor:"rgba(15,118,110,.15)",borderColor:"#0f766e",pointBackgroundColor:"#0f766e"}]},options:{responsive:true,scales:{r:{beginAtZero:true,max:100}}}});
+}
+
+function storageKey(){return"gili_final_comments_v1"}
+function loadComments(){try{return JSON.parse(localStorage.getItem(storageKey()))||defaultComments()}catch(e){return defaultComments()}}
+function defaultComments(){return{"Hong Kong|Central":[{name:"Sofia",text:"Great English signage overall, but some smaller shops still feel hard to navigate for first-time arrivals."}],"Hong Kong|Tsim Sha Tsui":[{name:"Aisha",text:"Very convenient for daily life. Good balance between practical support and cultural diversity."}],"Singapore|Holland Village":[{name:"Marcus",text:"Comfortable for families. Not the cheapest, but very easy to settle into."}],"London|Canary Wharf":[{name:"Elena",text:"Extremely legible and efficient, but a bit less warm and community-oriented than some other areas."}]}}
+let commentsDB=loadComments();
+function saveComments(){localStorage.setItem(storageKey(),JSON.stringify(commentsDB))}
+function escapeHtml(str){return String(str).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[m]))}
+function renderComments(){
+  const key=`${currentCity}|${currentArea}`; const list=commentsDB[key]||[];
+  commentsList.innerHTML=list.length?list.map(c=>`<div class="comment"><strong>${escapeHtml(c.name||"Anonymous")}</strong><div class="small">${escapeHtml(c.text)}</div></div>`).join(""):`<div class="comment"><strong>No comments yet</strong><div class="small">Be the first to add a lived-experience note for ${currentArea}.</div></div>`;
+}
+function addComment(){
+  const name=commentName.value.trim()||"Anonymous"; const text=commentText.value.trim(); if(!text)return;
+  const key=`${currentCity}|${currentArea}`; if(!commentsDB[key])commentsDB[key]=[];
+  commentsDB[key].push({name,text}); saveComments(); commentName.value=""; commentText.value=""; renderComments();
+}
+
+function refreshAll(){renderCitySummary();buildNeighbourGrid();refreshCalc();refreshGap();refreshLab();renderComments();}
+function setMode(mode){currentMode=mode; objectiveModeBtn.className=mode==="objective"?"btn-blue":"btn-secondary"; personalModeBtn.className=mode==="personal"?"btn-blue":"btn-secondary"; refreshCalc();}
+function initNav(){
+  document.querySelectorAll(".nav-link").forEach(n=>n.onclick=()=>{document.querySelectorAll(".nav-link").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));n.classList.add("active");document.getElementById(n.dataset.target).classList.add("active");});
+}
+jumpToCalc.onclick=()=>document.querySelector('.nav-link[data-target="calculator"]').click();
+jumpToLogic.onclick=()=>document.querySelector('.nav-link[data-target="about"]').click();
+objectiveModeBtn.onclick=()=>setMode("objective"); personalModeBtn.onclick=()=>setMode("personal");
+applyProfileBtn.onclick=()=>applyProfile(currentProfile);
+resetEqualBtn.onclick=()=>{weightLA.value=33;weightDLS.value=33;weightIE.value=34;refreshAll();}
+["weightLA","weightDLS","weightIE"].forEach(id=>document.getElementById(id).oninput=()=>refreshCalc());
+selectAllIndicators.onclick=()=>{activeMask=new Array(9).fill(true);buildChecklist();refreshLab();}
+clearAllIndicators.onclick=()=>{activeMask=new Array(9).fill(false);buildChecklist();refreshLab();}
+submitComment.onclick=addComment;
+
+function start(){
+  initNav(); initCounts(); buildCityTabs(); buildProfileTabs(); buildNeighbourGrid(); buildSubIndicatorSliders(); buildChecklist(); applyProfile(currentProfile); setMode("personal"); refreshAll();
+}
+start();
+</script>
+</body>
+</html>
